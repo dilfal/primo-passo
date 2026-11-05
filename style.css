@@ -240,3 +240,70 @@ kbd{display:inline-block;min-width:1.7em;padding:1px 6px;border-radius:6px;text-
 .notice button{min-height:30px;margin-left:8px;padding:0 12px;font-size:.84rem}
 #creditlist{margin:8px 0 0;display:grid;gap:6px;font-size:.8rem;line-height:1.4}
 #creditlist a{color:var(--acc);text-underline-offset:2px}
+
+/* ---------- Primo Passo: vista semplice/completa, sessione, parcheggio, sera, respirazione ---------- */
+body[data-mode=simple] .full{display:none!important}
+.modes{display:flex;gap:6px;margin:-6px 0 16px;padding:4px;width:max-content;max-width:100%;border-radius:999px;background:var(--glass);border:1px solid var(--line)}
+.modes button{min-height:34px;padding:0 16px;border-color:transparent;background:transparent;font-size:.86rem}
+.modes button[aria-pressed=true]{background:rgba(157,184,255,.22);border-color:rgba(157,184,255,.45)}
+.session{margin-bottom:18px}
+@media (min-width:900px){.session{margin-bottom:22px}}
+.field{display:grid;gap:6px;font-size:.84rem;color:var(--mut)}
+.field.grow{flex:1 1 180px}
+.field input,.field select{width:100%}
+.panel>.field{margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.grid2 .field input{padding:0 10px}
+input[type=number],input[type=time]{min-height:40px;min-width:0;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--line2);background-color:rgba(8,12,28,.45);font-size:.95rem}
+#firststep{width:100%;margin-bottom:6px}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+button.big{min-height:84px;padding:0 12px;font-size:1.15rem;font-weight:600;border-radius:22px;white-space:normal}
+.runrow{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.ringbox{position:relative;width:170px;height:170px;flex:none}
+#ring{width:100%;height:100%}
+.ringbg,.ringfg{fill:none;stroke-width:7}
+.ringbg{stroke:var(--track)}
+.ringfg{stroke:var(--ok);stroke-linecap:round}
+.ringtext{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:2px}
+#ringtime{font-size:2rem;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#phaselabel{font-size:.8rem;color:var(--mut)}
+.runinfo{flex:1 1 240px;min-width:0}
+.stepshow{margin:0 0 6px;font-size:1.05rem;color:var(--fg)}
+.stepshow:empty{display:none}
+.parkrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.parkrow input{flex:1 1 220px}
+#parkcount{border-color:rgba(255,210,138,.45);color:var(--warn)}
+#today{margin:12px 0 0}
+.layout2{display:grid;gap:18px;align-items:start;margin-top:18px}
+@media (min-width:900px){.layout2{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:22px}}
+select.short{flex:0 0 74px;min-width:74px}
+#parklist,#tasklist,#eveninglist,#parkdlglist,#measurelist{display:grid;gap:6px;margin:0 0 12px}
+.parkitem,.taskitem,#measurelist li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.parkitem .name,.taskitem .name{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}
+.parkitem button{min-height:32px;padding:0 12px;font-size:.8rem}
+.taskitem.done .name{text-decoration:line-through;color:var(--mut)}
+.taskitem .rm{width:32px;height:32px;min-height:0;padding:0;color:var(--mut);background:transparent;border-color:transparent}
+.taskitem .pri{flex:none;min-width:1.6em;text-align:center;font-size:.75rem;font-weight:700;color:#0a0f24;background:var(--acc);border-radius:999px;padding:1px 6px}
+.empty-li{padding:6px 2px;color:var(--mut);font-size:.84rem}
+dialog{width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;padding:22px;border-radius:var(--r);color:var(--fg);
+  background:#10152e;border:1px solid var(--line2);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(3,5,14,.72)}
+dialog h2{margin-bottom:16px}
+.breathwrap{display:grid;place-items:center;height:230px}
+.breathcircle{width:170px;height:170px;border-radius:50%;transform:scale(.55);
+  background:radial-gradient(circle at 35% 30%,rgba(200,215,255,.9),rgba(157,184,255,.55) 55%,rgba(127,224,194,.25));box-shadow:0 0 60px rgba(157,184,255,.35)}
+.breathtext{margin:0 0 14px;text-align:center;font-size:1.3rem;font-weight:300;letter-spacing:.08em}
+#measurelist{margin-top:10px}
+#measurelist li{padding:6px 10px;font-size:.86rem;color:var(--fg2)}
+#measureclock{margin-left:auto}
+@media (max-width:600px){
+  .quick{grid-template-columns:1fr}
+  button.big{min-height:68px}
+  .grid2{grid-template-columns:1fr 1fr 1fr}
+  .ringbox{margin:0 auto}
+}
+/* vista semplice: meno scelte, resta solo il volume generale */
+body[data-mode=simple] #playall,body[data-mode=simple] #stopall{display:none}
+.taskitem input[type=checkbox]{flex:none;width:34px;height:20px}
+.taskitem input[type=checkbox]::before{width:14px;height:14px}
+.taskitem input[type=checkbox]:checked::before{transform:translateX(14px)}

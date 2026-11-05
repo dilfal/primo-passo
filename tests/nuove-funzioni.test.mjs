@@ -30,7 +30,7 @@ async function open() {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.addInitScript(() => { window.__PP_CONFIG__ = { fadeIn: 0 }; }); // senza fade-in, per controllare i volumi subito
+  await page.addInitScript(() => { window.__PP_CONFIG__ = { fadeIn: 0, mode: 'full' }; }); // senza fade-in, per controllare i volumi subito
   await page.goto(base);
   await page.waitForFunction(() => document.querySelectorAll('#catalog option').length > 0);
   return { page, errors };

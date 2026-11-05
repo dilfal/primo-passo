@@ -1,22 +1,49 @@
 # Primo Passo
 
-Web app / PWA minimale (HTML + CSS + JavaScript vanilla, nessuna dipendenza né build) per ascoltare suoni di sottofondo in streaming, senza testi.
+Web app / PWA (HTML + CSS + JavaScript vanilla, nessuna dipendenza) pensata per chi ha l'ADHD, o semplicemente fatica ad **iniziare** e a **restare** su un compito: sessioni a blocchi calibrate sulla propria soglia di attenzione, un posto dove "parcheggiare" i pensieri che distraggono, una routine per la sera e il sonno, e suoni di sottofondo (rumori, loop, musica, video) per accompagnare tutto.
 
-Funzioni: mixer multi-canale con volumi separati e volume generale, timer con fade-out (durate predefinite o personalizzate, tempo rimanente in mm:ss), sfondi animati (stelle, pioggia, lucciole, aurora, onde, brace) o immagine/video locale, preset salvati in `localStorage` ed esportabili/importabili come file JSON, installabile come PWA.
+Nasce da **Quiete** (un mixer di suoni di sottofondo) e ne conserva tutte le funzioni. Le idee vengono dalle strategie cognitivo-comportamentali per l'ADHD adulto descritte da Safren e Sprich (*Mastering Your Adult ADHD*) e da J. Russell Ramsay (*Rethinking Adult ADHD*, *The Adult ADHD and Anxiety Workbook*).
 
-- **Riconnessione automatica**: se uno stream che stava suonando si interrompe (errore di rete, radio che chiude la connessione, stream bloccato senza dati per 20 s, errore fatale di hls.js), l'app riprova da sola dopo 2, 5, 10, 30 e 30 s, mostrando "riconnessione…" nella riga del canale. Non riprova se il canale è stato messo in pausa o rimosso, né se lo stream non è mai partito (in quel caso mostra subito l'errore). Al ritorno della rete (evento `online`) riprova subito.
-- **Scorciatoie da tastiera**: <kbd>Spazio</kbd> avvia/ferma tutto, <kbd>M</kbd> muto generale (ricorda il volume precedente), <kbd>↑</kbd>/<kbd>↓</kbd> volume generale. Sono ignorate quando il cursore è in un campo di testo o in un menu.
-- **Preset su file**: "Esporta preset" scarica tutti i preset in un file JSON; "Importa preset" li aggiunge senza sovrascrivere quelli esistenti. Il file importato viene validato: si tengono solo nome, URL (`http(s)://` o `audio/…`), volume (0–1) e ciclo dei canali, e la scena se è tra quelle note.
-- Il catalogo dei suoni è raggruppato per tipo (pioggia, mare, uccelli, camino…).
-- **Rumori generati**: rumore bianco, rosa, marrone, ventilatore e vento sono sintetizzati nel browser con la Web Audio API (URL `noise:<tipo>`): non usano rete né file, quindi funzionano anche offline. Sono buffer di 8 s in ciclo, con la giunzione sfumata.
-- **Fade-in** di 1,5 s quando si avvia un canale (non dopo una riconnessione); **muto** (M) e **solo** (S) per ogni canale; etichette accessibili con il nome del canale.
-- **Preset completi**: oltre a canali e scena salvano (con la casella "Includi…", attiva di default) il volume generale, il timer in corso e il video del catalogo. Sovrascrivere o eliminare un preset si può annullare per 10 secondi. I preset vecchi, senza questi campi, si caricano come prima.
-- **Timer persistente**: se si ricarica la pagina, il timer riparte dal tempo che resta (non riparte da solo l'audio: i browser lo vietano senza un clic).
-- **Risparmio energia** (scena a 30 fps, risoluzione 1x) e **schermo sempre acceso** (Wake Lock, dove il browser lo supporta).
-- **Crediti**: sotto il mixer, "Crediti dei suoni in uso" mostra licenza e autore dei suoni del catalogo presenti nel mixer.
+> **Non è una terapia né un dispositivo medico.** Sono strumenti di autogestione che affiancano, non sostituiscono, il lavoro con un professionista. Non c'è nessuna prova, in queste fonti, che un suono di fondo migliori la concentrazione: se ti aiuta lo scopri tu.
+
+## Due viste
+- **Semplice** (di default): tre pulsanti grandi, **Concentrazione**, **Pausa**, **Sonno**, il campo del "primo passo" e quello per parcheggiare i pensieri. Poche scelte, perché decidere costa energia.
+- **Completa**: in più il mixer dei suoni, il timer, gli sfondi, i preset e i pannelli per blocchi di lavoro, lista dei compiti e sera.
+
+La scelta si ricorda. Dalla PWA installata, le scorciatoie sull'icona (`?azione=concentrazione|pausa|sonno`) portano direttamente al pulsante giusto.
+
+## Funzioni
+
+### Sessione a blocchi
+- **Primo passo**: scrivi quale piccolo passo (da 10 minuti) farai per iniziare; resta visibile durante il lavoro. In più, un promemoria "**Quando… allora…**" (intenzione di implementazione) con un'ora facoltativa.
+- **Blocchi lavoro/pausa**: durata del blocco, della pausa e numero di blocchi si impostano; la pausa ha sempre una durata fissa. Ogni fase usa i suoi suoni (predefiniti o un tuo preset) e il passaggio è morbido: fade-out sugli ultimi secondi e una campanella leggera.
+- **Tempo visibile**: anello che si svuota, tempo rimasto, tempo trascorso e titolo della scheda con il conto alla rovescia. Per i blocchi da 10 minuti o più, un suono leggero a metà e a 5 minuti dalla fine (facoltativo).
+- **Sfondo fermo in concentrazione** (facoltativo): meno stimoli visivi mentre lavori.
+- **Misura la tua soglia di attenzione**: scegli un compito noioso, avvia il cronometro e fermati quando ti distrai; dopo un paio di misure l'app propone una durata del blocco basata sulla mediana, non su un numero ideale.
+- **Avvisa un partner**: un testo pronto ("Inizio 25 minuti su…, ti scrivo alla fine") da condividere o copiare, per avere qualcuno che sa che stai lavorando.
+
+### Parcheggio dei pensieri e lista
+- Quando un pensiero ti distrae, scrivilo (tasto <kbd>P</kbd>) e torna al compito. A fine blocco si apre la finestra per **smistarli**: farlo ora (priorità A), metterlo in lista (B) oppure scartarlo.
+- Lista dei compiti con priorità A/B/C: i compiti fatti vanno in fondo.
+
+### Sera e sonno
+- Ora di andare a letto e ora della sveglia (avviso e **sveglia graduale**, con i suoni che salgono piano per un minuto).
+- **Lista della sera** personalizzabile, che si azzera ogni giorno.
+- **Routine del sonno**: suoni familiari (scegli un tuo preset) e timer con fade-out.
+- **Respirazione guidata**: cerchio che si espande e si contrae, con tre ritmi (4-6, quadrato, 4-7-8).
+- Avvisi e sveglia funzionano solo a pagina aperta, e il browser può bloccare l'audio senza un tocco: **non sostituiscono la sveglia del telefono**.
+
+### Incoraggiamento, non colpa
+In alto un riepilogo del giorno (blocchi, minuti di lavoro, compiti fatti). Niente serie da non spezzare, niente punteggi: contano anche i minuti di un blocco interrotto.
+
+### Dati e privacy
+Tutto resta nel browser (`localStorage`, chiavi `pp_…`). Nessun account, nessun server, nessun tracciamento.
+
+## Funzioni ereditate da Quiete (mixer dei suoni)
+Mixer multi-canale con volumi, muto e solo per canale, fade-in; timer con fade-out e persistente; preset salvati ed esportabili (con volume generale, timer e video); sfondi animati o video; catalogo di stream, loop CC0, musica e video con licenza e crediti; rumori generati nel browser (bianco, rosa, marrone, ventilatore, vento); riconnessione automatica; scorciatoie da tastiera (<kbd>Spazio</kbd> avvia/ferma tutto, <kbd>M</kbd> muto, <kbd>↑</kbd>/<kbd>↓</kbd> volume, <kbd>P</kbd> parcheggia un pensiero); risparmio energia e schermo sempre acceso.
 
 ## Avvio
-Apri `primo-passo.html` con un doppio clic: è un unico file con tutto incorporato (serve solo la connessione per gli stream e per hls.js). Per rigenerarlo dopo aver modificato i sorgenti: `node scripts/build-html.mjs` (aggiorna anche la versione della cache di `sw.js`). Da `file://` non funzionano l'installazione come PWA né il funzionamento offline.
+Apri `primo-passo.html` con un doppio clic: è un unico file con tutto incorporato, anche `focus.js` (serve solo la connessione per gli stream e per hls.js). Per rigenerarlo dopo aver modificato i sorgenti: `node scripts/build-html.mjs` (aggiorna anche la versione della cache di `sw.js`). Da `file://` non funzionano l'installazione come PWA né il funzionamento offline.
 
 Per la versione a più file (PWA installabile):
 
@@ -50,6 +77,8 @@ Undici brani lo-fi, ambient e pianoforte (Lukrembo, massobeats, Hazelwood, Aylex
 La GitHub Action `.github/workflows/verify-streams.yml` esegue `scripts/verify-streams.mjs` ogni lunedì (e a mano da Actions → Verifica stream → Run workflow). Se uno stream verificato non risponde più, apre o aggiorna una issue "Stream non più funzionanti" con il riepilogo. Non modifica il catalogo da sola.
 
 ## Sviluppo e test
+I sorgenti sono `index.html`, `style.css`, `app.js` (mixer, preset, timer, sfondo) e `focus.js` (sessioni, parcheggio, lista, sera, respirazione, promemoria: usa l'API esposta da `app.js` in `window.primoPasso`). Nei test un "minuto" dura pochi centinaia di millisecondi (`window.__PP_CONFIG__ = { minuteMs: … }`).
+
     npm ci                         # installa Playwright (solo per i test)
     npx playwright install chromium  # una volta, se il browser non è già installato
     npm test                       # test dell'interfaccia; RUN_NETWORK=1 aggiunge un test su uno stream HLS reale

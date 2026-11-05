@@ -35,7 +35,7 @@ async function open(url, { setup } = {}) {
   const errors = [], consoleErrors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()); });
-  await page.addInitScript(() => { window.__PP_CONFIG__ = { fadeIn: 0 }; }); // senza fade-in, per controllare i volumi subito
+  await page.addInitScript(() => { window.__PP_CONFIG__ = { fadeIn: 0, mode: 'full' }; }); // senza fade-in, per controllare i volumi subito
   await setup?.(page);
   await page.goto(url);
   await page.waitForFunction(() => document.querySelectorAll('#catalog option').length > 0);

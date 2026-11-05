@@ -13,6 +13,7 @@ after(async () => { await browser?.close(); });
 async function open(options) {
   const ctx = await browser.newContext(options);
   const page = await ctx.newPage();
+  await page.addInitScript(() => { window.__PP_CONFIG__ = { mode: 'full' }; }); // vista completa: qui si controlla il mixer
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });

@@ -596,6 +596,7 @@ $('importpresets').onchange = async e => {
 // il movimento dipende dal tempo reale (dt), quindi la velocità è la stessa a 60 o 120 Hz.
 // Con "riduci movimento" si disegna un solo fotogramma fermo; sotto un video o un'immagine il canvas non si ridisegna.
 const cv = $('bg'), g = cv.getContext('2d');
+let calm = false; // sfondo fermo (modalità concentrazione), anche senza "riduci movimento"
 let W, H, dpr = 1, scene = 'stars', parts = [], fx = [], raf, t0 = 0, back, front, seaGr = [], aur, aurX;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const SKY = { // colori del cielo: alto, centro, orizzonte
@@ -629,7 +630,7 @@ function resize() {
   dpr = saver ? 1 : Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   initParts();
-  if (scene === 'none' || still.matches) draw(8000, 0);
+  if (scene === 'none' || still.matches || calm) draw(8000, 0);
 }
 // Sagoma di colline/montagne: somma di sinusoidi (peak = creste più appuntite)
 const ridgeY = (i, base, amp, seed, peak = 0) => base + Math.sin(i / 260 + seed) * amp + Math.sin(i / 110 + seed * 2.3) * amp * .45 +
@@ -837,7 +838,7 @@ function setScene(s) {
   if (!(s in SKY)) s = 'stars';
   scene = s; $('scene').value = s; store.set('scene', s); cancelAnimationFrame(raf);
   initParts();
-  if (s === 'none' || still.matches) return draw(8000, 0); // fotogramma fermo
+  if (s === 'none' || still.matches || calm) return draw(8000, 0); // fotogramma fermo
   t0 = performance.now(); raf = requestAnimationFrame(frame);
 }
 still.addEventListener?.('change', () => setScene(scene));
@@ -928,5 +929,8 @@ async function init() {
   }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-window.primoPasso = { get channels() { return channels; }, config, fmtTime, noiseChannel }; // per i test
-init();
+function setCalm(on) { if (calm !== !!on) { calm = !!on; setScene(scene); } }
+// API per i test e per focus.js (sessioni, parcheggio dei pensieri, sera); "ready" si risolve a catalogo e canali caricati
+window.primoPasso = { get channels() { return channels; }, get catalog() { return catalog; }, get master() { return master; }, get scene() { return scene; },
+  config, fmtTime, noiseChannel, store, status, notice, clamp01, isField, validUrl, playAll, stopAll, loadChannels, applyPreset, loadPresets,
+  setMaster, setFade, setScene, setCalm, startTimer, showTimerUi, updateSession, ready: init() };

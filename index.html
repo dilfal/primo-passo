@@ -22,7 +22,7 @@
       <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9d6ff"/><stop offset="1" stop-color="#9db8ff"/></linearGradient><mask id="lm"><rect width="64" height="64" fill="#fff"/><circle cx="42" cy="24" r="16" fill="#000"/></mask></defs><circle cx="32" cy="32" r="21" fill="url(#lg)" mask="url(#lm)"/></svg>
       <div>
         <h1>Primo Passo</h1>
-        <p class="tagline">Suoni di sottofondo per rilassarti e concentrarti</p>
+        <p class="tagline">Un passo alla volta: avvio, blocchi di lavoro, pause e sera</p>
       </div>
     </div>
     <div class="transport" role="group" aria-label="Controlli generali">
@@ -37,7 +37,50 @@
 
   <p id="status" class="notice" role="status"></p>
 
-  <div class="layout">
+  <nav class="modes" aria-label="Vista dell'app">
+    <button id="modesimple" type="button" aria-pressed="true">Semplice</button>
+    <button id="modefull" type="button" aria-pressed="false">Completa</button>
+  </nav>
+
+  <section class="panel session" id="session" aria-labelledby="h-session">
+    <h2 id="h-session">Sessione</h2>
+    <div id="sessionidle">
+      <label class="field" for="firststep">Qual è il primo passo, da 10 minuti?</label>
+      <input id="firststep" maxlength="120" placeholder="Per esempio: aprire il file e scrivere il titolo" autocomplete="off">
+      <p id="intentshow" class="credit"></p>
+      <div class="quick" role="group" aria-label="Avvio rapido">
+        <button id="startsession" class="primary big" type="button">Concentrazione</button>
+        <button id="qbreak" class="big" type="button">Pausa</button>
+        <button id="qsleep" class="big" type="button">Sonno</button>
+      </div>
+    </div>
+    <div id="sessionrun" hidden>
+      <div class="runrow">
+        <div class="ringbox">
+          <svg id="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="ringbg" cx="60" cy="60" r="52"/><circle id="ringfg" class="ringfg" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"/></svg>
+          <div class="ringtext"><span id="ringtime">00:00</span><span id="phaselabel" role="status"></span></div>
+        </div>
+        <div class="runinfo">
+          <p id="stepshow" class="stepshow"></p>
+          <p id="elapsed" class="credit"></p>
+          <div class="row">
+            <button id="skipphase" type="button">Passa alla fase dopo</button>
+            <button id="endsession" type="button">Termina</button>
+            <button id="partner" type="button">Avvisa un partner</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="parkrow">
+      <label class="sr-only" for="parkinput">Parcheggia un pensiero</label>
+      <input id="parkinput" maxlength="200" placeholder="Un pensiero ti distrae? Scrivilo (tasto P)" autocomplete="off">
+      <button id="parkadd" type="button">Parcheggia</button>
+      <button id="parkcount" type="button" hidden></button>
+    </div>
+    <p id="today" class="credit" role="status"></p>
+  </section>
+
+  <div class="layout full">
     <section class="panel mixer" aria-labelledby="h-mixer">
       <h2 id="h-mixer">Mixer</h2>
       <ul id="channels" aria-label="Canali"></ul>
@@ -118,8 +161,105 @@
       </section>
     </div>
   </div>
+
+  <div class="layout2 full">
+    <section class="panel" aria-labelledby="h-cfg">
+      <h2 id="h-cfg">Blocchi di lavoro</h2>
+      <div class="grid2">
+        <label class="field">Lavoro (min)<input id="cfgwork" type="number" min="1" max="180" step="1"></label>
+        <label class="field">Pausa (min)<input id="cfgbreak" type="number" min="1" max="60" step="1"></label>
+        <label class="field">Blocchi<input id="cfgcycles" type="number" min="1" max="12" step="1"></label>
+      </div>
+      <div class="row">
+        <label class="field grow">Suoni del lavoro<select id="cfgworkpreset"></select></label>
+        <label class="field grow">Suoni della pausa<select id="cfgbreakpreset"></select></label>
+      </div>
+      <label class="switch"><input type="checkbox" id="cfgcalm"><span>Sfondo fermo durante il lavoro (meno stimoli visivi)</span></label>
+      <label class="switch"><input type="checkbox" id="cfggraded"><span>Suono leggero a metà del blocco e a 5 minuti dalla fine</span></label>
+      <label class="switch"><input type="checkbox" id="cfgnotify"><span>Notifiche del browser a fine fase (solo a pagina aperta)</span></label>
+      <details class="shortcuts" id="measurebox">
+        <summary>Misura quanto riesco a lavorare di fila</summary>
+        <p>Scegli un compito noioso, premi Avvia e fermati quando senti di aver bisogno di una pausa o ti accorgi di esserti distratto. Ripeti qualche volta: il blocco consigliato si basa sulla tua soglia reale, non su un numero ideale.</p>
+        <div class="row">
+          <button id="measurestart" type="button">Avvia</button>
+          <button id="measurestop" type="button" disabled>Mi sono fermato</button>
+          <span id="measureclock" class="pill" role="timer"></span>
+        </div>
+        <ul id="measurelist" aria-label="Misure"></ul>
+        <p id="measuresuggest" class="credit"></p>
+        <button id="measureuse" type="button" hidden></button>
+      </details>
+      <details class="shortcuts" id="intent">
+        <summary>Quando… allora… (promemoria di avvio)</summary>
+        <div class="row">
+          <label class="field grow">Quando<input id="intentwhen" maxlength="80" placeholder="finisco la colazione"></label>
+          <label class="field grow">Allora<input id="intentthen" maxlength="80" placeholder="apro il file e lavoro 10 minuti"></label>
+        </div>
+        <div class="row">
+          <label class="field">Ora<input id="intenttime" type="time"></label>
+          <label class="switch"><input type="checkbox" id="intenton"><span>Ricordamelo a quest'ora (a pagina aperta)</span></label>
+        </div>
+      </details>
+    </section>
+
+    <section class="panel" aria-labelledby="h-park">
+      <h2 id="h-park">Pensieri e lista</h2>
+      <p class="credit">I pensieri parcheggiati si smistano a fine blocco: farlo ora, metterlo in lista o scartarlo.</p>
+      <ul id="parklist" aria-label="Pensieri parcheggiati"></ul>
+      <div class="row">
+        <input id="taskinput" maxlength="120" placeholder="Nuovo compito" aria-label="Nuovo compito">
+        <select id="taskpri" aria-label="Priorità" class="short"><option>A</option><option selected>B</option><option>C</option></select>
+        <button id="taskadd" type="button">Aggiungi</button>
+      </div>
+      <ul id="tasklist" aria-label="Lista dei compiti"></ul>
+    </section>
+
+    <section class="panel" aria-labelledby="h-eve">
+      <h2 id="h-eve">Sera e sonno</h2>
+      <div class="row">
+        <label class="field">A letto alle<input id="bedtime" type="time"></label>
+        <label class="switch"><input type="checkbox" id="bedon"><span>Avvisami</span></label>
+      </div>
+      <div class="row">
+        <label class="field">Sveglia alle<input id="waketime" type="time"></label>
+        <label class="switch"><input type="checkbox" id="wakeon"><span>Sveglia graduale</span></label>
+      </div>
+      <p class="credit">Avvisi e sveglia funzionano solo con la pagina aperta, e il browser può bloccare l'audio se non hai toccato la pagina: non sostituiscono una sveglia del telefono.</p>
+      <h3>Prima di dormire</h3>
+      <ul id="eveninglist" aria-label="Lista della sera"></ul>
+      <div class="row">
+        <input id="eveninginput" maxlength="80" placeholder="Aggiungi un passo" aria-label="Nuovo passo della sera">
+        <button id="eveningadd" type="button">Aggiungi</button>
+      </div>
+      <div class="row">
+        <label class="field grow">Suoni per dormire<select id="cfgsleeppreset"></select></label>
+        <label class="field">Timer<select id="sleepmin"><option value="20">20 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></label>
+      </div>
+      <p class="credit">Per i suoni scegli qualcosa che conosci già: contenuti familiari rilassano senza tenerti sveglio.</p>
+      <div class="row">
+        <button id="startsleep" class="accent" type="button">Avvia la routine del sonno</button>
+        <button id="breathopen" type="button">Respirazione guidata</button>
+      </div>
+    </section>
+  </div>
 </main>
+<dialog id="parkdlg" aria-labelledby="h-parkdlg">
+  <h2 id="h-parkdlg">Smista i pensieri parcheggiati</h2>
+  <ul id="parkdlglist"></ul>
+  <div class="row"><button id="parkdlgclose" type="button" class="primary">Fatto</button></div>
+</dialog>
+<dialog id="breathdlg" aria-labelledby="h-breath">
+  <h2 id="h-breath">Respirazione guidata</h2>
+  <div class="breathwrap"><div id="breathcircle" class="breathcircle" aria-hidden="true"></div></div>
+  <p id="breathtext" class="breathtext" role="status" aria-live="polite">Pronto</p>
+  <div class="row">
+    <label class="field">Ritmo<select id="breathpattern"><option value="4-6">Inspira 4 · espira 6</option><option value="box">Quadrato 4-4-4-4</option><option value="478">4-7-8</option></select></label>
+    <label class="field">Durata<select id="breathmin"><option value="1">1 min</option><option value="3" selected>3 min</option><option value="5">5 min</option><option value="10">10 min</option></select></label>
+  </div>
+  <div class="row"><button id="breathgo" type="button" class="primary">Inizia</button><button id="breathclose" type="button">Chiudi</button></div>
+</dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.6.16/hls.min.js" integrity="sha512-zAODd1LM+/58SazX5fct5psehCijY60y5rG0BYIzxTXot7ovEo2FhfWTV0mp4oqIef2xriyg4zlrPlmFTDcPXg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="app.js"></script>
+<script src="focus.js"></script>
 </body>
 </html>
