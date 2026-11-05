@@ -1,0 +1,11 @@
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.log
+dist/
+build/
+.DS_Store
+Thumbs.db

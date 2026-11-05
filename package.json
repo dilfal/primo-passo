@@ -1,0 +1,13 @@
+{
+  "name": "primo-passo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-html.mjs",
+    "verify": "node scripts/verify-streams.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

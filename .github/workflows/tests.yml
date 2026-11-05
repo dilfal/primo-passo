@@ -1,0 +1,33 @@
+# Test dell'interfaccia (Playwright) e controllo che primo-passo.html sia stato rigenerato.
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: primo-passo.html e sw.js sono aggiornati?
+        run: |
+          node scripts/build-html.mjs
+          git diff --exit-code primo-passo.html sw.js || { echo "::error::primo-passo.html o sw.js non sono aggiornati: esegui 'npm run build' e committa il risultato"; exit 1; }
+
+      - name: Test
+        run: npm test
+        env:
+          RUN_NETWORK: '1'

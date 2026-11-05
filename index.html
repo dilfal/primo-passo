@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Primo Passo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#070b18">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<video id="bgvideo" muted loop playsinline hidden></video>
+<img id="bgimg" alt="" hidden>
+<div class="veil" aria-hidden="true"></div>
+<main>
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9d6ff"/><stop offset="1" stop-color="#9db8ff"/></linearGradient><mask id="lm"><rect width="64" height="64" fill="#fff"/><circle cx="42" cy="24" r="16" fill="#000"/></mask></defs><circle cx="32" cy="32" r="21" fill="url(#lg)" mask="url(#lm)"/></svg>
+      <div>
+        <h1>Primo Passo</h1>
+        <p class="tagline">Suoni di sottofondo per rilassarti e concentrarti</p>
+      </div>
+    </div>
+    <div class="transport" role="group" aria-label="Controlli generali">
+      <button id="playall" class="primary" title="Scorciatoia: Spazio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Avvia tutto</button>
+      <button id="stopall" title="Scorciatoia: Spazio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></svg>Ferma</button>
+      <label class="master" title="Volume generale (↑/↓, M = muto)">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="master" type="range" min="0" max="1" step="0.01" aria-label="Volume generale">
+      </label>
+    </div>
+  </header>
+
+  <p id="status" class="notice" role="status"></p>
+
+  <div class="layout">
+    <section class="panel mixer" aria-labelledby="h-mixer">
+      <h2 id="h-mixer">Mixer</h2>
+      <ul id="channels" aria-label="Canali"></ul>
+      <p id="empty" class="empty">Nessun canale. Aggiungine uno qui sotto.</p>
+      <div class="add">
+        <h3>Aggiungi un suono</h3>
+        <div class="row">
+          <select id="catalog" aria-label="Suono dal catalogo"></select>
+          <button id="add" class="accent">Aggiungi</button>
+        </div>
+        <div class="row custom">
+          <input id="customname" placeholder="Nome (opzionale)" aria-label="Nome del canale (opzionale)">
+          <input id="customurl" placeholder="URL stream audio (https://…)" inputmode="url" aria-label="URL dello stream audio">
+          <button id="addcustom">Aggiungi URL</button>
+        </div>
+        <label class="switch"><input type="checkbox" id="showunverified"><span>Mostra anche gli elementi non verificati <span id="unverifiedcount"></span></span></label>
+      </div>
+      <details id="credits" class="shortcuts" hidden>
+        <summary>Crediti dei suoni in uso</summary>
+        <ul id="creditlist"></ul>
+      </details>
+      <details id="shortcuts" class="shortcuts">
+        <summary>Scorciatoie da tastiera</summary>
+        <p><kbd>Spazio</kbd> avvia/ferma tutto · <kbd>M</kbd> muto generale · <kbd>↑</kbd> <kbd>↓</kbd> volume generale</p>
+      </details>
+    </section>
+
+    <div class="side">
+      <section class="panel" aria-labelledby="h-timer">
+        <h2 id="h-timer">Timer</h2>
+        <div class="row">
+          <select id="timer" aria-label="Durata del timer">
+            <option value="0">Nessuno</option><option value="15">15 min</option><option value="30">30 min</option>
+            <option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option>
+            <option value="custom">Personalizzato…</option>
+          </select>
+          <input id="timercustom" type="number" min="1" max="1440" step="any" inputmode="decimal" placeholder="minuti" aria-label="Durata del timer in minuti" hidden>
+          <button id="timerset" hidden>Avvia timer</button>
+          <span id="remaining" class="pill"></span>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-bg">
+        <h2 id="h-bg">Sfondo</h2>
+        <div class="row">
+          <select id="scene" aria-label="Scena animata">
+            <option value="stars">Stelle</option><option value="rain">Pioggia</option>
+            <option value="fireflies">Lucciole</option><option value="aurora">Aurora</option><option value="waves">Onde</option>
+            <option value="embers">Brace</option>
+            <option value="none">Solo colore</option>
+          </select>
+        </div>
+        <div class="row">
+          <select id="bgcatalog" aria-label="Video di sfondo dal catalogo"><option value="">Video del catalogo…</option></select>
+        </div>
+        <div class="row">
+          <label class="file"><input id="bgfile" type="file" accept="image/*,video/*"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V5m0 0L8 9m4-4 4 4M5 15v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Immagine/video locale</label>
+          <button id="bgclear">Rimuovi</button>
+        </div>
+        <p id="bgcredit" class="credit"></p>
+        <label class="switch"><input type="checkbox" id="autovideo"><span>Abbina automaticamente un video al suono aggiunto (se disponibile)</span></label>
+        <label class="switch"><input type="checkbox" id="saver"><span>Risparmio energia (animazioni a 30 fps, risoluzione normale)</span></label>
+        <label class="switch" id="wakewrap" hidden><input type="checkbox" id="wake"><span>Tieni lo schermo acceso</span></label>
+      </section>
+
+      <section class="panel" aria-labelledby="h-preset">
+        <h2 id="h-preset">Preset</h2>
+        <div class="row">
+          <input id="presetname" placeholder="Nome preset" aria-label="Nome del preset">
+          <button id="save">Salva</button>
+        </div>
+        <label class="switch"><input type="checkbox" id="presetextras"><span>Includi nel preset volume generale, timer in corso e video</span></label>
+        <ul id="presets" aria-label="Preset salvati"></ul>
+        <div class="row presetfile">
+          <button id="exportpresets"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v10m0 0-4-4m4 4 4-4M5 15v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Esporta preset</button>
+          <label class="file"><input id="importpresets" type="file" accept="application/json,.json"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V5m0 0L8 9m4-4 4 4M5 15v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Importa preset</label>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.6.16/hls.min.js" integrity="sha512-zAODd1LM+/58SazX5fct5psehCijY60y5rG0BYIzxTXot7ovEo2FhfWTV0mp4oqIef2xriyg4zlrPlmFTDcPXg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="app.js"></script>
+</body>
+</html>

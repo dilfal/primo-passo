@@ -1,0 +1,45 @@
+# Controlla ogni settimana che gli stream e i video del catalogo funzionino ancora.
+# Se un elemento segnato "verified": true non risponde più, apre (o aggiorna) una issue.
+name: Verifica stream
+
+on:
+  schedule:
+    - cron: '17 5 * * 1'   # ogni lunedì alle 05:17 UTC
+  workflow_dispatch:       # avvio manuale da Actions → Verifica stream → Run workflow
+  pull_request:
+    paths: ['streams.json', 'videos.json', 'scripts/verify-streams.mjs']
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Controlla gli stream
+        id: check
+        run: node scripts/verify-streams.mjs --report report.md
+
+      - name: Riepilogo
+        if: always()
+        run: cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Apri o aggiorna la issue
+        if: failure() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Stream non più funzionanti"
+          num=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body-file report.md
+          else
+            gh issue create --title "$title" --body-file report.md
+          fi
