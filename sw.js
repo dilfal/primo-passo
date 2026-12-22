@@ -1,5 +1,5 @@
 // La riga seguente è riscritta da scripts/build-html.mjs (hash dei sorgenti): non modificarla a mano.
-const C = 'primo-passo-ed85321584';
+const C = 'primo-passo-9bc170467c';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'focus.js', 'streams.json', 'videos.json', 'audio/fireplace.mp3', 'manifest.webmanifest', 'icon.svg',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES))));
